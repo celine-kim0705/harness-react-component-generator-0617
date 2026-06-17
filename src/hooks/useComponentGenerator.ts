@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import type { GeneratedComponent, Provider } from '../types';
 
 interface UseComponentGeneratorReturn {
@@ -10,8 +10,25 @@ interface UseComponentGeneratorReturn {
   clearAll: () => void;
 }
 
+const STORAGE_KEY = 'rcg:components';
+
+function loadFromStorage(): GeneratedComponent[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as (Omit<GeneratedComponent, 'createdAt'> & { createdAt: string })[];
+    return parsed.map((c) => ({ ...c, createdAt: new Date(c.createdAt) }));
+  } catch {
+    return [];
+  }
+}
+
 export function useComponentGenerator(): UseComponentGeneratorReturn {
-  const [components, setComponents] = useState<GeneratedComponent[]>([]);
+  const [components, setComponents] = useState<GeneratedComponent[]>(loadFromStorage);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(components));
+  }, [components]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
