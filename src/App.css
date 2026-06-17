@@ -630,6 +630,37 @@
   background: #ffffff;
 }
 
+.viewport-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-viewport {
+  min-height: 30px;
+  padding: 0 10px;
+  background: #ffffff;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.btn-viewport:hover {
+  background: var(--surface-muted);
+  border-color: #94a3b8;
+  color: var(--text);
+}
+
+.btn-viewport--active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 .preview-render {
   display: flex;
   justify-content: center;
@@ -643,6 +674,7 @@
   background-size: 24px 24px;
   border: 1.5px solid var(--line);
   border-radius: 12px;
+  transition: max-width 0.25s ease;
 }
 
 .preview-error {
