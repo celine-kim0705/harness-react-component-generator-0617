@@ -1,0 +1,52 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Edit(.env)",
+      "Edit(.env.*)",
+      "Write(.env)",
+      "Write(.env.*)",
+      "Read(.env*)",
+      "Edit(.env*)",
+      "Write(.env*)",
+      "Read(*credentials*)",
+      "Edit(*credentials*)",
+      "Write(*credentials*)",
+      "Read(*secrets*)",
+      "Edit(*secrets*)",
+      "Write(*secrets*)",
+      "Read(*.pem)",
+      "Read(*.key)",
+      "Read(*.p12)",
+      "Read(*.pfx)",
+
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~*)",
+      "Bash(rm -fr /*)",
+      "Bash(rm -fr ~*)",
+      "Bash(rm -r -f /*)",
+      "Bash(rm -r -f ~*)",
+      "Bash(rm -f -r /*)",
+      "Bash(rm -f -r ~*)",
+      "Bash(rm --no-preserve-root*)",
+      "Bash(sudo rm*)",
+      "Bash(rmdir /s *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "$j=[Console]::In.ReadToEnd()|ConvertFrom-Json; $c=$j.tool_input.command; $isRm=$c -match '\\brm\\b'; $hasR=$c -match '\\s-[a-zA-Z]*[rR]'; $hasF=$c -match '\\s-[a-zA-Z]*[fF]'; $absPath=$c -match '\\s[/~]'; $blocked=($isRm -and $hasR -and $hasF -and $absPath) -or $c -match 'no-preserve-root' -or $c -match 'rmdir\\s+/s' -or $c -match 'Remove-Item.*-Recurse.*-Force.*[/~C]:'; if($blocked){@{hookSpecificOutput=@{hookEventName='PreToolUse';permissionDecision='deny';permissionDecisionReason='위험한 대량 삭제 명령이 차단되었습니다.'}}|ConvertTo-Json -Compress}",
+            "statusMessage": "위험 명령어 검사 중..."
+          }
+        ]
+      }
+    ]
+  }
+}
