@@ -35,6 +35,19 @@
     ]
   },
   "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "$j=[Console]::In.ReadToEnd()|ConvertFrom-Json; $f=$j.tool_input.file_path; if(-not $f){exit 0}; $f=$f -replace '\\\\','/'; if($f -match '\\.(test|spec)\\.(ts|tsx|js)$' -or $f -match '(tsconfig|vite\\.config|vitest\\.config)' -or $f -match '/types/' -or $f -match '\\.claude/' -or $f -notmatch '\\.(ts|tsx)$'){exit 0}; $isTdd=$f -match '/hooks/' -or $f -match '/use[A-Z]' -or $f -match '(^|/)server/.*\\.ts$' -or $f -match '/utils/' -or $f -match '[Uu]til[^/]*\\.ts$' -or $f -match '[Hh]elper[^/]*\\.ts$'; if($isTdd){$fn=Split-Path $f -Leaf; $msg='[TDD 리마인더] ' + $fn + ' 수정됨 - hooks/server/utils 파일은 테스트 작성을 권고합니다. (bun run test)'; $ctx='TDD 대상 파일(' + $fn + ')이 수정되었습니다. 변경된 동작을 검증하는 테스트를 src/**/__tests__/*.test.ts 위치에 작성하는 것을 고려하세요.'; @{systemMessage=$msg; hookSpecificOutput=@{hookEventName='PostToolUse'; additionalContext=$ctx}} | ConvertTo-Json -Compress}",
+            "statusMessage": "TDD 대상 파일 확인 중..."
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash",
